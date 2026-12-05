@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sinto — protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--p:#2E6A6E;--pd:#1F4E51;--soft:#E2EEEE;--onp:#DCEBEB;--a:#3D4C7A;--ona:#fff;--asoft:#E9ECF4;--aink:#2B3557;--bg:#F3F5F2;--ring:#A9C4C5;--surf:#fff;--ink:#1C2629;--muted:#55636A;--line:#D5DDDC;--line2:#A7B3B6;--pill:#1C2629;--pillInk:#fff;--onP:#fff;--danger:#B42318;--onDanger:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E4E7EA;font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:32px;min-height:100vh;padding:24px}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+a{color:inherit}
+.emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+/* side map (desktop) */
+.map{width:240px;max-height:844px;overflow:auto;background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);color:#1C2629}
+.map h2{margin:0 0 4px;font-size:20px}
+.map p{margin:0 0 12px;font-size:13px;color:#55636A;line-height:1.4}
+.map h3{margin:14px 0 6px;font-size:12px;letter-spacing:.6px;color:#55636A}
+.map button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px;color:#1C2629}
+.map button:hover{background:#EEF1F2}
+.map button.on{background:#1C2629;color:#fff;font-weight:700}
+.map .reset{margin-top:14px;border:1px solid #D5DDDC;text-align:center;font-weight:700}
+.map small{display:block;margin-top:14px;font-size:12px;color:#55636A}
+/* phone */
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 0 0 10px #1C2629,0 30px 60px rgba(0,0,0,.25)}
+@media (max-width:760px){
+  body{padding:0;background:var(--bg);display:block}
+  .map{display:none}
+  .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 20px 8px;flex-shrink:0}
+.title{font-size:26px;font-weight:700;flex:1}
+.iconbtn{width:44px;height:44px;border-radius:22px;background:var(--surf);border:1px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pausebtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;background:var(--pill);color:var(--pillInk);font-size:16px;font-weight:700;flex-shrink:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.pad{padding:0 20px}
+.h1{font-size:28px;font-weight:700;line-height:1.15;margin:0}
+.sub{font-size:16px;color:var(--muted);line-height:1.4;margin:0}
+.muted{color:var(--muted)}
+.steps{display:flex;gap:6px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--p)}
+.steplbl{font-size:15px;color:var(--muted);font-weight:700}
+.bottom{padding:12px 20px 28px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.btn{height:56px;border-radius:28px;background:var(--p);color:var(--onP);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;width:100%}
+.btn2{height:52px;border-radius:26px;border:2px solid var(--line);background:var(--surf);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;width:100%}
+.linkbtn{height:44px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--p);width:100%}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px}
+.sel{border:2px solid var(--line);background:var(--surf);color:var(--ink)}
+.sel.on{border:3px solid var(--p);background:var(--soft);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nav{display:flex;justify-content:space-around;padding:10px 8px 26px;background:var(--surf);border-top:1px solid var(--line);flex-shrink:0}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;padding:6px 0;color:var(--muted);font-size:13px}
+.nav button.on{color:var(--p);font-weight:700}
+.chipbox{width:22px;height:22px;border-radius:11px;border:2px solid var(--line2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.on .chipbox{background:var(--p);border-color:var(--p);color:var(--onP)}
+.tile{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;padding:16px;z-index:5}
+.dialog{width:100%;padding:22px 20px 20px;border-radius:26px;background:var(--surf);display:flex;flex-direction:column;gap:12px}
+.toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);padding:12px 18px;border-radius:22px;background:var(--pill);color:var(--pillInk);font-size:15px;font-weight:700;white-space:nowrap;z-index:6}
+.switch{width:56px;height:34px;border-radius:17px;background:var(--line2);position:relative;flex-shrink:0}
+.switch span{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--p)}
+.switch[aria-checked="true"] span{left:26px}
+.sect{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.6px}
+@keyframes breathe{0%{transform:scale(.62)}50%{transform:scale(1)}100%{transform:scale(.62)}}
+@keyframes calm{0%{transform:scale(.7);opacity:.35}50%{transform:scale(1);opacity:.6}100%{transform:scale(.7);opacity:.35}}
+.bubble{aspect-ratio:1;width:100%;border-radius:50%;transition:transform .08s,box-shadow .08s;box-shadow:inset -3px -5px 0 rgba(0,0,0,.22),inset 3px 4px 0 rgba(255,255,255,.45),0 2px 3px rgba(0,0,0,.15)}
+.bubble.popped{transform:scale(.88);box-shadow:inset 3px 5px 8px rgba(0,0,0,.45),inset -2px -2px 0 rgba(255,255,255,.2)}
+.blob{position:absolute;left:calc(50% - 115px);top:calc(50% - 105px);width:230px;height:210px;background:var(--a);border-radius:50% 50% 46% 54% / 56% 48% 52% 44%;box-shadow:inset -14px -18px 0 rgba(0,0,0,.12),0 10px 0 rgba(0,0,0,.06);transition:transform .9s cubic-bezier(.2,1.8,.35,1),border-radius .9s cubic-bezier(.2,1.8,.35,1)}
+.blob.press{transition:transform .18s ease-out,border-radius .18s ease-out;border-radius:62% 38% 58% 42% / 42% 60% 40% 58%}
+.dent{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.14);box-shadow:inset 4px 6px 10px rgba(0,0,0,.25);pointer-events:none;display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<aside class="map" aria-label="Mapa das telas">
+  <h2>Sinto</h2>
+  <p>Protótipo navegável. Use o celular ao lado ou pule direto para uma tela.</p>
+  <div id="map"></div>
+  <button class="reset" id="reset">Recomeçar do zero</button>
+  <small>© 2026 Sinto. Todos os direitos reservados.</small>
+</aside>
+<main class="phone" id="app" aria-live="polite"></main>
+
+<script>
+(function(){
+'use strict';
+/* ---------- storage ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('sinto-' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem('sinto-' + k, v); } catch (e) {} },
+  clear(){ try { Object.keys(localStorage).filter(k => k.indexOf('sinto-') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const hhmm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+
+/* ---------- themes ---------- */
+const L = {
+  agua:{p:'#2E6A6E',pd:'#1F4E51',soft:'#E2EEEE',onp:'#DCEBEB',a:'#3D4C7A',ona:'#FFFFFF',asoft:'#E9ECF4',aink:'#2B3557',bg:'#F3F5F2',ring:'#A9C4C5'},
+  rosa:{p:'#B03A6F',pd:'#8A2A56',soft:'#FBE3EE',onp:'#FCE4EF',a:'#F2C230',ona:'#3D2C00',asoft:'#FFF3C4',aink:'#4A3600',bg:'#FFF8F6',ring:'#E8A9C6'},
+  azul:{p:'#1F5FA8',pd:'#174A84',soft:'#E2EDF9',onp:'#DCE8F7',a:'#1E7A50',ona:'#FFFFFF',asoft:'#DFF3E8',aink:'#185C3D',bg:'#F2F6FA',ring:'#A9C4E8'},
+  roxo:{p:'#6B45B0',pd:'#52338C',soft:'#ECE4F8',onp:'#EAE2F7',a:'#E07B24',ona:'#3A1E00',asoft:'#FDEBDC',aink:'#7A3A00',bg:'#F8F6FC',ring:'#C6B4E6'}
+};
+const D = {
+  agua:{p:'#7FC4C8',pd:'#A8DDE0',soft:'#1E3436',onp:'#21403F',a:'#9AA8E0',ona:'#12181B',asoft:'#262C45',aink:'#C3CCF2',ring:'#3E5E60'},
+  rosa:{p:'#F28DB8',pd:'#F7B9D3',soft:'#3A2030',onp:'#4A1F33',a:'#F2C230',ona:'#3D2C00',asoft:'#3A3218',aink:'#F5D978',ring:'#6A3A50'},
+  azul:{p:'#7FB2EE',pd:'#B3D1F5',soft:'#1C2C42',onp:'#17304F',a:'#5CC98F',ona:'#0E2A1B',asoft:'#17342A',aink:'#9EE3BC',ring:'#3A5577'},
+  roxo:{p:'#B79AF0',pd:'#D2C1F6',soft:'#2B2342',onp:'#2E1F55',a:'#F0A060',ona:'#3A1E00',asoft:'#3A2A1C',aink:'#F6C9A0',ring:'#54467A'}
+};
+const BASE_L = {surf:'#FFFFFF',ink:'#1C2629',muted:'#55636A',line:'#D5DDDC',line2:'#A7B3B6',pill:'#1C2629',pillInk:'#FFFFFF',onP:'#FFFFFF',danger:'#B42318',onDanger:'#FFFFFF'};
+const BASE_D = {bg:'#12181B',surf:'#1C2428',ink:'#E6EEEF',muted:'#A7B6BA',line:'#34414A',line2:'#5A6A70',pill:'#E6EEEF',pillInk:'#12181B',onP:'#12181B',danger:'#FF8A80',onDanger:'#2A0A08'};
+const CORES = [['agua','Verde-água e lilás','#2E6A6E','#3D4C7A'],['rosa','Rosa e amarelo','#B03A6F','#F2C230'],['azul','Azul e verde','#1F5FA8','#1E7A50'],['roxo','Roxo e laranja','#6B45B0','#E07B24']];
+function applyTheme(){
+  const k = L[S.tema] ? S.tema : 'agua';
+  const t = Object.assign({}, S.escuro ? D[k] : L[k], S.escuro ? BASE_D : BASE_L);
+  const r = document.documentElement.style;
+  Object.keys(t).forEach(n => r.setProperty('--' + n, t[n]));
+  if (window.innerWidth <= 760) document.body.style.background = t.bg;
+}
+
+/* ---------- icons ---------- */
+const I = {
+  back:'M15 6l-6 6 6 6', next:'M9 6l6 6-6 6', pause:'M9 5v14M15 5v14', check:'M5 12l5 5 9-10', arrow:'M5 12h14M13 6l6 6-6 6',
+  home:'M4 11l8-7 8 7v9H4z', plus:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8v8M8 12h8', cal:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4', user:'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21a8 8 0 0 1 16 0',
+  gear:'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+  face:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M8.5 10h.01M15.5 10h.01M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8',
+  info:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01',
+  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', mute:'M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6',
+  breath:'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7',
+  phones:'M4 14v-2a8 8 0 0 1 16 0v2M3 14h5v6H5a2 2 0 0 1-2-2zM21 14h-5v6h3a2 2 0 0 0 2-2z',
+  pin:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5',
+  pop:'M7 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M17 4.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M7 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M17 14.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5',
+  walk:'M13 3a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2M10 21l2-6 3 3v3M8 12l3-4 4 2 2 3M11 8l-3 2-1 3',
+  music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  chat:'M4 5h16v11H9l-5 4z', heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  water:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z', note:'M5 4h10l4 4v12H5zM9 12h6M9 16h6',
+  clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2', steps:'M4 19h4v-4h4v-4h4V7h4'
+};
+const ic = (k, size, sw, color) => `<svg width="${size||20}" height="${size||20}" viewBox="0 0 24 24" fill="none" stroke="${color||'currentColor'}" stroke-width="${sw||2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"></path></svg>`;
+
+/* ---------- data ---------- */
+const E = {
+  alegria:{emoji:'😄',label:'Alegria',desc:'Alegria é quando algo bom acontece. O corpo fica leve e dá vontade de sorrir.'},
+  tristeza:{emoji:'😢',label:'Tristeza',desc:'Tristeza é quando algo dói ou faz falta. O corpo pode ficar pesado e dar vontade de chorar.'},
+  medo:{emoji:'😨',label:'Medo',desc:'Barulho e muita gente deixam o corpo em alerta e o coração acelera. Isso pode dar medo. Não é culpa sua.'},
+  raiva:{emoji:'😡',label:'Raiva',desc:'Raiva é quando algo parece injusto ou atrapalha. O corpo esquenta e fica tenso.'},
+  frustracao:{emoji:'😩',label:'Frustração',desc:'Frustração é quando algo não sai como você esperava. Dá vontade de desistir.'},
+  amor:{emoji:'🥰',label:'Amor',desc:'Amor é quando você sente carinho por alguém ou algo. O corpo fica quente e calmo.'},
+  ns:{emoji:'?',label:'Ainda não sei',desc:'Tudo bem não saber. O app vai mostrar coisas que ajudam em vários momentos.'}
+};
+const CORPO = [['coracao','Coração acelerado'],['resp','Respiração rápida'],['ombros','Corpo tenso'],['barriga','Barriga estranha'],['calor','Calor no rosto'],['maos','Mãos suadas'],['sair','Vontade de sair daqui'],['cansado','Corpo pesado / cansado']];
+const AMB = [['barulho','Barulho alto'],['gente','Muita gente'],['luz','Luz forte'],['mudanca','Mudança de plano'],['cobranca','Alguém me cobrando'],['sozinho','Estou sozinho'],['nada','Nada diferente']];
+const R = 'respiracao', A = 'apertar', P = 'depois';
+const BREATH = ['breath','Respirar devagar','1 min · o app conta com você',R,'Já te ajudou 3 vezes'];
+const STRAT = {
+  medo:{title:'O que você pode fazer agora',sub:'Escolha uma. Todas dá para fazer no intervalo.',acts:[BREATH,['phones','Colocar o fone','Abafa o barulho do pátio',P],['pin','Ir para um lugar calmo','Biblioteca ou sala de apoio',P],['pop','Pop it ou gosma','Apertar ajuda o corpo a soltar a tensão',A]]},
+  raiva:{title:'O que você pode fazer agora',sub:'Primeiro, tire a raiva do corpo com segurança.',acts:[['pop','Apertar a gosma com força','Coloque a força na gosma, não nas pessoas',A],['clock','Contar até 10 bem devagar','Antes de falar ou responder',P],['walk','Sair e caminhar um pouco','Avise um adulto e dê uma volta',P],['water','Beber água gelada','Ajuda o corpo a esfriar',P]]},
+  tristeza:{title:'O que você pode fazer agora',sub:'Tudo bem ficar triste. Escolha algo que te acolha.',acts:[['chat','Falar com alguém de confiança','Um amigo, alguém da família ou um professor',P],['music','Ouvir uma música calma','Coloque o fone e escolha uma que você gosta',P],['heart','Abraçar algo macio','Almofada, casaco ou bicho de pelúcia',P],BREATH]},
+  frustracao:{title:'O que você pode fazer agora',sub:'Dá para tentar de novo depois. Escolha uma.',acts:[['clock','Pausa de 2 minutos','Saia da tarefa um pouco e volte depois',P],['steps','Dividir em passos menores','Faça só a primeira parte agora',P],['pop','Estourar o pop it','Uma bolha de cada vez',A],BREATH]},
+  alegria:{title:'Que bom! Quer aproveitar?',sub:'Não precisa fazer nada. Estas ideias ajudam a guardar o momento.',acts:[['note','Guardar este momento','Escreva o que aconteceu para lembrar depois',P],['chat','Contar para alguém','Dividir uma coisa boa faz ela durar mais',P],['music','Ouvir sua música favorita','Para comemorar do seu jeito',P]]},
+  amor:{title:'Que sentimento bom!',sub:'Ideias para cuidar desse sentimento.',acts:[['chat','Mandar uma mensagem carinhosa','Diga para a pessoa o que você sente',P],['note','Guardar este momento','Escreva ou tire uma foto para lembrar',P],['heart','Desenhar ou escrever sobre isso','Do jeito que você quiser',P]]},
+  ns:{title:'O que você pode fazer agora',sub:'Estas costumam ajudar em vários momentos.',acts:[BREATH,['pop','Pop it ou gosma','Apertar ajuda o corpo a soltar a tensão',A],['pin','Ir para um lugar calmo','Um canto mais silencioso',P],['water','Beber um copo de água','Devagar, gole por gole',P]]}
+};
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MESC = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DEPOIS = ['Pior','Igual','Um pouco melhor','Bem melhor'];
+const DEPOIS_RES = ['Ficou pior','Ficou igual','Um pouco melhor','Ficou melhor'];
+
+function sampleRecs(){
+  const now = new Date();
+  const mk = (ago, time, emo, ctx, res, good) => { const d = new Date(now); d.setDate(d.getDate() - ago); return {id:'s'+ago+time, y:d.getFullYear(), m:d.getMonth(), d:d.getDate(), time, label:E[emo].emoji+' '+E[emo].label, ctx, res, good}; };
+  return [
+    mk(0,'10:15','medo','Barulho no pátio · Respirar devagar','Ficou melhor',true),
+    mk(2,'16:40','frustracao','Mudança de plano · Colocar o fone','Ficou igual',false),
+    mk(4,'09:20','raiva','Discussão com colega · Pop it','Ficou melhor',true),
+    mk(5,'19:05','alegria','Jogo com os amigos · Guardar o momento','Ficou bem',true),
+    mk(9,'14:10','tristeza','Saudade da avó · Ouvir música calma','Um pouco melhor',true),
+    mk(11,'11:30','medo','Apresentação na sala · Respirar devagar','Ficou melhor',true),
+    mk(17,'08:50','amor','Mensagem da mãe · Guardar o momento','Ficou bem',true),
+    mk(23,'15:20','frustracao','Tarefa difícil · Dividir em passos','Ficou melhor',true)
+  ];
+}
+
+/* ---------- state ---------- */
+const today = new Date();
+const S = {
+  screen: store.get('feito', '0') === '1' ? 'inicio' : 'cadastro',
+  nome: store.get('nome', ''), genero: store.get('genero', ''), tema: store.get('tema', 'agua'), escuro: store.get('escuro', '0') === '1',
+  vibrar: store.get('vibrar', '1') === '1', sons: store.get('sons', '0') === '1', lembrete: store.get('lembrete', '1') === '1',
+  corpo: {coracao:true}, amb: {barulho:true, gente:true}, lvl: 4, emocao: 'medo', atividade: 'Respirar devagar',
+  depois: 2, ajudou: 'sim', recs: sampleRecs(), cal: {y: today.getFullYear(), m: today.getMonth(), sel: today.getDate(), all: false},
+  confirm: null, clearAsk: false, toast: '', voltou: false, tab: 'pop', popped: {}, squeezes: 0,
+  pausaInicio: null, ultimaPausa: null, lastSaved: null
+};
+if (!L[S.tema]) S.tema = ({menina:'rosa',menino:'azul',neutro:'agua'})[S.tema] || 'agua';
+
+let timers = [];
+function clearTimers(){ timers.forEach(t => clearInterval(t)); timers = []; }
+function toast(msg){ S.toast = msg; render(); setTimeout(() => { S.toast = ''; render(); }, 2800); }
+function buzz(){ try { if (S.vibrar && navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+
+/* ---------- pieces ---------- */
+const pauseBtn = () => `<button class="pausebtn" data-go="pausa">${ic('pause',18,2.4)}Pausa</button>`;
+const top = back => `<div class="top">${back ? `<button class="iconbtn" data-go="${back}" aria-label="Voltar">${ic('back',20,2.4)}</button>` : '<span></span>'}${pauseBtn()}</div>`;
+const steps = n => `<div class="steps" aria-label="Passo ${n} de 3">${[1,2,3].map(i => `<span class="${i<=n?'on':''}"></span>`).join('')}</div>`;
+const nav = cur => `<nav class="nav" aria-label="Menu principal">${[['inicio','home','Início'],['corpo','plus','Registrar'],['registros','cal','Registros'],['perfil','user','Perfil']].map(([s,i,l]) => `<button data-go="${s}" class="${cur===s?'on':''}" ${cur===s?'aria-current="page"':''}>${ic(i,24,2)}${l}</button>`).join('')}</nav>`;
+const swatches = () => `<div class="grid2" style="gap:8px">${CORES.map(([id,l,c1,c2]) => `<button class="sel ${S.tema===id?'on':''}" data-act="tema" data-arg="${id}" aria-pressed="${S.tema===id}" style="min-height:54px;padding:0 10px;border-radius:16px;font-size:14px;display:flex;align-items:center;gap:8px;text-align:left;background:var(--surf)"><span aria-hidden="true" style="display:flex;flex-shrink:0"><span style="width:22px;height:22px;border-radius:11px;background:${c1};border:2px solid var(--surf)"></span><span style="width:22px;height:22px;border-radius:11px;background:${c2};border:2px solid var(--surf);margin-left:-8px"></span></span>${l}</button>`).join('')}</div>`;
+
+/* ---------- screens ---------- */
+const V = {};
+
+V.cadastro = () => `
+<div class="scroll" style="padding-top:28px">
+  <div class="pad" style="display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:30px;font-weight:700;color:var(--p)">Sinto</div>
+    <div style="font-size:24px;font-weight:700;line-height:1.2">Vamos deixar o app com a sua cara.</div>
+  </div>
+  <div class="pad" style="padding-top:18px;display:flex;flex-direction:column;gap:8px">
+    <label for="nome" style="font-size:17px;font-weight:700">Como você quer ser chamado?</label>
+    <input id="nome" data-input="nome" value="${esc(S.nome)}" placeholder="Seu nome ou apelido" autocomplete="off" style="height:52px;padding:0 16px;border-radius:16px;border:2px solid var(--line2);background:var(--surf);font-size:18px;color:var(--ink)">
+  </div>
+  <div class="pad" style="padding-top:18px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:17px;font-weight:700">Como você se identifica? <span style="font-weight:400" class="muted">(opcional)</span></div>
+    <div class="grid3" style="gap:8px">${[['menina','Menina','rosa'],['menino','Menino','azul'],['nd','Prefiro não dizer','agua']].map(([id,l,c]) => `<button class="sel ${S.genero===id?'on':''}" data-act="genero" data-arg="${id}" data-cor="${c}" aria-pressed="${S.genero===id}" style="min-height:52px;padding:4px 6px;border-radius:16px;font-size:15px;line-height:1.2">${l}</button>`).join('')}</div>
+  </div>
+  <div class="pad" style="padding-top:18px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:17px;font-weight:700">Escolha a cor do app</div>
+    ${swatches()}
+    <div class="muted" style="font-size:14px">Escolha a que você mais gosta. Dá para trocar no Perfil.</div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="bottom">
+    <button class="btn" data-act="comecar">Começar</button>
+    <div class="muted" style="font-size:12px;text-align:center">© 2026 Sinto. Todos os direitos reservados.</div>
+  </div>
+</div>`;
+
+V.inicio = () => { const n = S.nome.trim(); return `
+<div class="top"><div class="title" style="color:var(--p)">Sinto</div><button class="iconbtn" data-go="perfil" aria-label="Perfil e ajustes">${ic('user',22,2)}</button>${pauseBtn()}</div>
+<div class="scroll pad" style="padding-top:16px;gap:20px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1 class="h1" style="font-size:30px">${n ? 'Oi, ' + esc(n) + '!' : 'Oi!'} Como você está agora?</h1>
+    <p class="sub" style="font-size:17px">Não precisa saber o nome do que sente. A gente descobre junto.</p>
+  </div>
+  <button data-go="corpo" style="display:flex;flex-direction:column;gap:18px;padding:24px;border-radius:24px;background:var(--p);color:var(--onP);text-align:left">
+    ${ic('face',40,1.8)}
+    <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:24px;font-weight:700">Registrar como estou</span><span style="font-size:16px;color:var(--onp);opacity:.9">3 passos curtos · cerca de 1 minuto</span></span>
+    <span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700">Começar ${ic('arrow',18,2.4)}</span>
+  </button>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="sect">JÁ TE AJUDOU ANTES</div>
+    <div class="grid2">
+      <button class="card" data-act="fazer" data-arg="Respirar devagar" data-to="respiracao" style="display:flex;flex-direction:column;gap:10px;padding:16px;text-align:left">
+        <span class="tile" style="width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--p)">${ic('breath',24,2)}</span>
+        <span><span style="display:block;font-size:17px;font-weight:700">Respirar</span><span class="muted" style="font-size:14px">1 min · 3 vezes</span></span>
+      </button>
+      <button class="card" data-act="fazer" data-arg="Pop it ou gosma" data-to="apertar" style="display:flex;flex-direction:column;gap:10px;padding:16px;text-align:left">
+        <span class="tile" style="width:44px;height:44px;border-radius:14px;background:var(--asoft);color:var(--aink)">${ic('pop',24,2)}</span>
+        <span><span style="display:block;font-size:17px;font-weight:700">Pop it</span><span class="muted" style="font-size:14px">e gosma · 1 vez</span></span>
+      </button>
+    </div>
+  </div>
+  <div style="padding:16px;border-radius:18px;background:var(--asoft);color:var(--aink);display:flex;gap:12px;align-items:flex-start;margin-bottom:16px">
+    ${ic('info',22,2)}<div style="font-size:15px;line-height:1.45">Se tudo ficar demais, aperte <b>Pausa</b>. Ele fica sempre neste canto.</div>
+  </div>
+</div>${nav('inicio')}`; };
+
+V.corpo = () => `${top('inicio')}
+<div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:8px">${steps(1)}
+  <div class="steplbl">Passo 1 de 3 · Corpo</div><h1 class="h1">O que seu corpo está sentindo?</h1><p class="sub">Toque em tudo que combina. Pode escolher mais de um.</p></div>
+<div class="scroll"><div class="pad grid2" style="padding-top:20px;padding-bottom:10px">${CORPO.map(([id,l]) => `<button class="sel ${S.corpo[id]?'on':''}" data-act="corpo" data-arg="${id}" aria-pressed="${!!S.corpo[id]}" style="min-height:72px;padding:12px 14px;border-radius:16px;text-align:left;font-size:16px;display:flex;align-items:center;gap:10px"><span class="chipbox">${S.corpo[id]?ic('check',14,3):''}</span>${l}</button>`).join('')}</div></div>
+<div class="bottom"><button class="btn" data-go="ambiente">Continuar</button><button class="linkbtn" data-go="ambiente">Não sei dizer — pular</button></div>`;
+
+V.ambiente = () => `${top('corpo')}
+<div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:8px">${steps(2)}<div class="steplbl">Passo 2 de 3 · Lugar</div><h1 class="h1">O que tem ao seu redor?</h1></div>
+<div class="scroll">
+  <div class="pad" style="padding-top:18px;display:flex;flex-wrap:wrap;gap:10px">${AMB.map(([id,l]) => `<button class="sel ${S.amb[id]?'on':''}" data-act="amb" data-arg="${id}" aria-pressed="${!!S.amb[id]}" style="min-height:48px;padding:0 18px;border-radius:24px;font-size:16px;display:flex;align-items:center;gap:8px">${S.amb[id]?ic('check',16,3,'var(--p)'):''}${l}</button>`).join('')}</div>
+  <div class="pad" style="padding-top:28px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:20px;font-weight:700">Quanto está forte?</div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">${[1,2,3,4,5].map(n => `<button data-act="lvl" data-arg="${n}" aria-pressed="${S.lvl===n}" aria-label="Nível ${n}" style="height:56px;border-radius:14px;font-size:20px;font-weight:${S.lvl===n?700:400};border:2px solid ${S.lvl===n?'var(--p)':'var(--line)'};background:${S.lvl===n?'var(--p)':'var(--surf)'};color:${S.lvl===n?'var(--onP)':'var(--ink)'}">${n}</button>`).join('')}</div>
+    <div class="muted" style="display:flex;justify-content:space-between;font-size:14px"><span>Um pouco</span><span>Muito forte</span></div>
+  </div>
+</div>
+<div class="bottom"><button class="btn" data-go="emocao">Continuar</button><button class="linkbtn" data-go="emocao">Não sei dizer — pular</button></div>`;
+
+V.emocao = () => { const cur = E[S.emocao] || E.medo; const opt = id => `<button class="sel ${S.emocao===id?'on':''}" data-act="emocao" data-arg="${id}" aria-pressed="${S.emocao===id}" style="height:92px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span class="emoji" aria-hidden="true" style="font-size:34px;line-height:1">${E[id].emoji}</span><span style="font-size:15px">${E[id].label}</span></button>`; return `${top('ambiente')}
+<div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:8px">${steps(3)}<div class="steplbl">Passo 3 de 3 · Emoção</div><h1 class="h1" style="font-size:26px">O que você está sentindo?</h1></div>
+<div class="scroll">
+  <div class="pad" style="padding-top:14px"><div role="status" style="padding:16px;min-height:132px;border-radius:22px;background:var(--surf);border:2px solid var(--p);display:flex;gap:14px;align-items:flex-start">
+    <div class="emoji" aria-hidden="true" style="width:64px;height:64px;border-radius:20px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0">${cur.emoji}</div>
+    <div style="display:flex;flex-direction:column;gap:4px"><div class="muted" style="font-size:13px;font-weight:700;letter-spacing:.5px">${S.emocao==='medo'?'SUGESTÃO DO APP':'VOCÊ ESCOLHEU'}</div><div style="font-size:24px;font-weight:700;color:var(--p)">${cur.label}</div><div style="font-size:15px;line-height:1.45">${cur.desc}</div></div>
+  </div></div>
+  <div class="pad" style="padding-top:18px;display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:18px;font-weight:700">Toque na que combina mais</div>
+    <div class="grid3">${['alegria','tristeza','medo','raiva','frustracao','amor'].map(opt).join('')}</div>
+    <button class="sel ${S.emocao==='ns'?'on':''}" data-act="emocao" data-arg="ns" aria-pressed="${S.emocao==='ns'}" style="height:52px;border-radius:16px;font-size:16px">Ainda não sei — tudo bem</button>
+  </div>
+</div>
+<div class="bottom"><button class="btn" data-go="estrategias">${S.emocao==='alegria'||S.emocao==='amor'?'Ver ideias para esse momento':'Ver o que posso fazer'}</button></div>`; };
+
+V.estrategias = () => { const s = STRAT[S.emocao] || STRAT.medo; const cur = E[S.emocao] || E.medo; return `${top('emocao')}
+<div class="scroll">
+  <div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:6px">
+    <div style="align-self:flex-start;padding:6px 12px;border-radius:14px;background:var(--soft);color:var(--pd);font-size:15px;font-weight:700"><span class="emoji">${cur.emoji==='?'?'':cur.emoji+' '}</span>${cur.label}</div>
+    <h1 class="h1">${s.title}</h1><p class="sub">${s.sub}</p>
+  </div>
+  <div class="pad" style="padding-top:18px;display:flex;flex-direction:column;gap:10px">${s.acts.map((a,i) => { const isA = a[3]===A; return `
+    <button data-act="fazer" data-arg="${esc(a[1])}" data-to="${a[3]}" style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--surf);border:${i===0?'2px solid var(--p)':'1px solid var(--line)'};text-align:left">
+      <span class="tile" style="background:${i===0?'var(--p)':isA?'var(--asoft)':'var(--soft)'};color:${i===0?'var(--onP)':isA?'var(--aink)':'var(--p)'}">${ic(a[0],28,2)}</span>
+      <span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:18px;font-weight:700">${a[1]}</span><span class="muted" style="font-size:15px">${a[2]}</span>${a[4]?`<span style="font-size:13px;font-weight:700;color:var(--p)">${a[4]}</span>`:''}</span>
+      ${ic('next',20,2.4,'var(--muted)')}
+    </button>`; }).join('')}</div>
+  <div style="flex:1"></div>
+  <div class="bottom" style="align-items:center"><div class="muted" style="font-size:15px;line-height:1.45;text-align:center">Depois de fazer, o app vai perguntar como você ficou.</div><button class="linkbtn" data-go="emocao">Trocar a emoção</button></div>
+</div>`; };
+
+V.respiracao = () => `${top('estrategias')}
+<div class="pad" style="padding-top:12px;text-align:center;display:flex;flex-direction:column;gap:6px"><div style="font-size:26px;font-weight:700">Respirar devagar</div><div class="muted" style="font-size:16px">Siga o círculo. Faltam <span id="b-left">1:00</span></div></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:280px;height:280px;position:relative;display:flex;align-items:center;justify-content:center">
+  <div aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;border:2px dashed var(--ring)"></div>
+  <div aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:var(--p);opacity:.9;animation:breathe 8s ease-in-out infinite"></div>
+  <div role="status" style="position:relative;display:flex;flex-direction:column;align-items:center;color:var(--onP)"><div id="b-phase" style="font-size:26px;font-weight:700">Inspire</div><div id="b-count" style="font-size:48px;font-weight:700;line-height:1">4</div></div>
+</div></div>
+<div class="bottom"><div class="muted" style="font-size:15px;text-align:center;line-height:1.45">Puxe o ar pelo nariz enquanto o círculo cresce. Solte pela boca quando ele diminui.</div><button class="btn" data-go="depois">Terminei</button><button class="linkbtn" data-go="estrategias">Quero tentar outra coisa</button></div>`;
+
+V.apertar = () => { const n = Object.keys(S.popped).filter(k => S.popped[k]).length; const isPop = S.tab === 'pop'; return `${top('estrategias')}
+<div class="pad" style="padding-top:6px;display:flex;flex-direction:column;gap:4px"><div style="font-size:26px;font-weight:700">Apertar algo</div><div class="muted" style="font-size:16px">Use o dedo. Vá no seu ritmo.</div></div>
+<div class="pad" style="padding-top:14px"><div role="group" aria-label="Escolha o brinquedo" style="padding:4px;border-radius:26px;background:var(--surf);border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:4px">
+  ${[['pop','Pop it'],['gosma','Gosma']].map(([id,l]) => `<button data-act="tab" data-arg="${id}" aria-pressed="${S.tab===id}" style="height:44px;border-radius:22px;font-size:16px;font-weight:700;background:${S.tab===id?'var(--p)':'transparent'};color:${S.tab===id?'var(--onP)':'var(--ink)'}">${l}</button>`).join('')}
+</div></div>
+${isPop ? `<div class="pad" style="padding-top:16px"><div style="padding:18px;border-radius:28px;background:var(--soft);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">
+  ${Array.from({length:25},(_,i) => `<button class="bubble ${S.popped[i]?'popped':''}" data-act="pop" data-arg="${i}" aria-label="Bolha ${i+1}" aria-pressed="${!!S.popped[i]}" style="background:${Math.floor(i/5)%2===0?'var(--p)':'var(--a)'}"></button>`).join('')}
+</div></div>
+<div class="pad" style="padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div role="status" class="muted" style="font-size:16px">${n===25?'Tudo estourado! Vire para começar de novo.':n+' de 25 bolhas'}</div><button data-act="virar" style="height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--p);background:var(--surf);color:var(--p);font-size:15px;font-weight:700;flex-shrink:0">Virar o pop it</button></div>`
+: `<div class="pad" style="padding-top:16px"><div id="gosma" aria-label="Gosma: aperte, segure e arraste" style="height:351px;border-radius:28px;background:var(--soft);position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab">
+  <div class="blob" id="blob"><div style="position:absolute;left:20%;top:16%;width:30%;height:18%;border-radius:50%;background:rgba(255,255,255,.5)"></div><div style="position:absolute;left:56%;top:22%;width:9%;height:8%;border-radius:50%;background:rgba(255,255,255,.5)"></div></div>
+  <div class="dent" id="dent"></div>
+</div></div>
+<div class="pad muted" role="status" id="g-msg" style="padding-top:14px;font-size:16px">${S.squeezes?'Você apertou '+S.squeezes+(S.squeezes===1?' vez.':' vezes.'):'Aperte e segure. Arraste o dedo para esticar.'}</div>`}
+<div style="flex:1"></div>
+<div class="bottom"><button class="btn" data-go="depois">Terminei</button><button class="linkbtn" data-go="estrategias">Quero tentar outra coisa</button></div>`; };
+
+V.depois = () => `${top('estrategias')}
+<div class="scroll">
+<div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:6px"><h1 class="h1">E agora, como você ficou?</h1><p class="sub">Antes você estava no nível ${S.lvl}.</p></div>
+<div class="pad" style="padding-top:20px;display:flex;flex-direction:column;gap:10px">${DEPOIS.map((l,i) => `<button class="sel ${S.depois===i?'on':''}" data-act="depois" data-arg="${i}" aria-pressed="${S.depois===i}" style="min-height:64px;padding:0 16px;border-radius:18px;font-size:18px;display:flex;align-items:center;gap:14px;text-align:left">
+  <span aria-hidden="true" style="display:flex;align-items:flex-end;gap:3px;height:26px;width:36px">${[8,14,20,26].map((h,j) => `<span style="width:6px;height:${h}px;border-radius:2px;background:${j<=i?(S.depois===i?'var(--p)':'var(--line2)'):'var(--line)'}"></span>`).join('')}</span>${l}</button>`).join('')}</div>
+<div class="pad" style="padding-top:24px;display:flex;flex-direction:column;gap:10px"><div style="font-size:18px;font-weight:700">${esc(S.atividade)} te ajudou?</div>
+  <div class="grid3" style="gap:8px">${[['sim','Sim'],['pouco','Um pouco'],['nao','Não']].map(([id,l]) => `<button data-act="ajudou" data-arg="${id}" aria-pressed="${S.ajudou===id}" style="height:52px;border-radius:26px;font-size:16px;font-weight:${S.ajudou===id?700:400};border:2px solid ${S.ajudou===id?'var(--p)':'var(--line)'};background:${S.ajudou===id?'var(--p)':'var(--surf)'};color:${S.ajudou===id?'var(--onP)':'var(--ink)'}">${l}</button>`).join('')}</div></div>
+<div style="flex:1"></div>
+<div class="bottom"><button class="btn" data-act="salvar">Salvar registro</button><button class="linkbtn" data-go="estrategias">Ainda não melhorou — tentar outra</button></div>
+</div>`;
+
+V.salvo = () => { const r = S.lastSaved || {}; const cur = E[S.emocao] || E.medo; return `<div class="top"><span></span>${pauseBtn()}</div>
+<div class="scroll">
+<div class="pad" style="padding-top:32px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+  <div style="width:88px;height:88px;border-radius:44px;background:var(--p);color:var(--onP);display:flex;align-items:center;justify-content:center">${ic('check',44,2.6)}</div>
+  <div style="font-size:30px;font-weight:700">Registro salvo</div>
+  <div class="muted" style="font-size:17px;line-height:1.45;max-width:300px">Você percebeu o que sentia e fez algo para ajudar. Isso é uma habilidade.</div>
+</div>
+<div class="pad" style="padding-top:26px"><div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+  <div class="muted" style="font-size:14px;font-weight:700">HOJE · ${r.time||''}</div>
+  <div class="grid2" style="gap:14px">
+    <div><div class="muted" style="font-size:13px">Corpo</div><div style="font-size:16px;font-weight:700">${esc(CORPO.filter(c => S.corpo[c[0]]).map(c => c[1]).slice(0,2).join(', ') || 'Não soube dizer')}</div></div>
+    <div><div class="muted" style="font-size:13px">Ao redor</div><div style="font-size:16px;font-weight:700">${esc(AMB.filter(c => S.amb[c[0]]).map(c => c[1]).slice(0,2).join(', ') || 'Não soube dizer')}</div></div>
+    <div><div class="muted" style="font-size:13px">Sentimento</div><div style="font-size:16px;font-weight:700"><span class="emoji">${cur.emoji==='?'?'':cur.emoji+' '}</span>${cur.label}</div></div>
+    <div><div class="muted" style="font-size:13px">O que fez</div><div style="font-size:16px;font-weight:700">${esc(S.atividade)}</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--soft);color:var(--pd);font-size:15px"><span>Antes: nível ${S.lvl}</span>${ic('arrow',18,2.4)}<b>Depois: ${DEPOIS[S.depois].toLowerCase()}</b></div>
+</div></div>
+<div style="flex:1"></div>
+<div class="bottom"><button class="btn" data-go="registros">Ver meus registros</button><button class="btn2" data-go="inicio">Voltar ao início</button></div>
+</div>`; };
+
+V.registros = () => {
+  const c = S.cal, first = new Date(c.y, c.m, 1).getDay(), nd = new Date(c.y, c.m + 1, 0).getDate();
+  const inMonth = S.recs.filter(r => r.y === c.y && r.m === c.m);
+  const isTodayMonth = c.y === today.getFullYear() && c.m === today.getMonth();
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<div style="height:38px"></div>';
+  for (let d = 1; d <= nd; d++) {
+    const cnt = inMonth.filter(r => r.d === d).length, sel = !c.all && c.sel === d, tod = isTodayMonth && d === today.getDate();
+    cells += `<button data-act="dia" data-arg="${d}" aria-pressed="${sel}" aria-label="${d} de ${MES[c.m]}${tod?', hoje':''}, ${cnt?cnt+(cnt>1?' registros':' registro'):'sem registros'}" style="height:38px;border-radius:12px;border:2px solid ${tod&&!sel?'var(--p)':'transparent'};background:${sel?'var(--p)':'transparent'};color:${sel?'var(--onP)':'var(--ink)'};font-size:15px;font-weight:${tod||sel?700:400};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span>${d}</span><span aria-hidden="true" style="width:5px;height:5px;border-radius:3px;background:${cnt?(sel?'var(--onP)':'var(--p)'):'transparent'}"></span></button>`;
+  }
+  const list = (c.all ? inMonth : inMonth.filter(r => r.d === c.sel));
+  const nReg = inMonth.filter(r => !r.pausa).length;
+  const card = r => `<div style="padding:12px 8px 12px 16px;border-radius:18px;background:var(--surf);border:${r.pausa?'2px solid var(--p)':'1px solid var(--line)'};display:flex;align-items:center;gap:8px;flex-shrink:0">
+    ${r.pausa ? `<button data-act="verpausa" data-arg="${r.id}" style="flex:1;display:flex;align-items:center;gap:12px;text-align:left;min-height:52px">
+      <span style="width:40px;height:40px;border-radius:20px;background:var(--pill);color:var(--pillInk);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('pause',16,2.6)}</span>
+      <span style="flex:1;display:flex;flex-direction:column;gap:3px"><span class="muted" style="font-size:13px;display:flex;gap:8px;align-items:center">${c.all?r.d+' '+MESC[r.m]+' · ':''}${r.time}${r.novo?'<span style="padding:1px 8px;border-radius:10px;background:var(--a);color:var(--ona);font-weight:700;font-size:12px">NOVO</span>':''}</span><span style="font-size:17px;font-weight:700">${r.label}</span><span style="font-size:14px;font-weight:700;color:var(--p)">Toque para ver o que você fez</span></span>
+    </button>` : `<div style="flex:1;display:flex;flex-direction:column;gap:3px">
+      <div class="muted" style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span>${c.all?r.d+' '+MESC[r.m]+' · ':''}${r.time}</span><span style="font-weight:700;color:${r.good?'var(--p)':'var(--muted)'}">${esc(r.res)}</span></div>
+      <div style="font-size:17px;font-weight:700"><span class="emoji">${esc(r.label)}</span></div><div class="muted" style="font-size:14px">${esc(r.ctx)}</div></div>`}
+    <button data-act="excluir" data-arg="${r.id}" aria-label="Excluir registro ${esc(r.label)} das ${r.time}" style="width:44px;height:44px;border-radius:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('trash',22,2)}</button></div>`;
+  const conf = S.recs.find(r => r.id === S.confirm);
+  const mName = MES[c.m];
+  return `<div class="top"><div class="title">Meus registros</div>${pauseBtn()}</div>
+${S.voltou ? `<div class="pad" style="padding-top:6px"><div role="status" style="padding:12px 14px;border-radius:16px;background:var(--p);color:var(--onP);display:flex;gap:10px;align-items:center">${ic('check',22,2.4)}<div style="font-size:15px;line-height:1.4"><b>Que bom que você voltou.</b> Sua pausa foi salva.</div></div></div>` : ''}
+<div class="pad" style="padding-top:10px"><div class="card" style="padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button data-act="mes" data-arg="-1" aria-label="Mês anterior" style="width:44px;height:40px;display:flex;align-items:center;justify-content:center">${ic('back',20,2.4)}</button><div style="font-size:18px;font-weight:700">${mName[0].toUpperCase()+mName.slice(1)} ${c.y}</div><button data-act="mes" data-arg="1" aria-label="Próximo mês" style="width:44px;height:40px;display:flex;align-items:center;justify-content:center">${ic('next',20,2.4)}</button></div>
+  <div aria-hidden="true" class="muted" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:13px;font-weight:700;text-align:center"><div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div></div>
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">${cells}</div>
+</div></div>
+<div class="pad" style="padding-top:14px;padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+  <div><div style="font-size:17px;font-weight:700">${c.all?'Todo o mês de '+mName:c.sel+' de '+mName+(isTodayMonth&&c.sel===today.getDate()?' · hoje':'')}</div><div class="muted" style="font-size:13px">${nReg?nReg+(nReg>1?' registros':' registro')+' em '+mName:'Nenhum registro em '+mName}</div></div>
+  <button data-act="todos" style="height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--p);color:var(--p);font-size:14px;font-weight:700;flex-shrink:0">${c.all?'Ver só um dia':'Ver o mês todo'}</button>
+</div>
+<div class="scroll pad" style="padding-top:4px;padding-bottom:16px;gap:10px">${list.length ? list.map(card).join('') : `<div class="muted" style="padding:24px 16px;border-radius:18px;border:2px dashed var(--line);text-align:center;font-size:15px">Nenhum registro ${c.all?'neste mês':'neste dia'}.</div>`}</div>
+${nav('registros')}
+${conf ? `<div class="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div style="width:52px;height:52px;border-radius:26px;background:var(--danger);color:var(--onDanger);display:flex;align-items:center;justify-content:center">${ic('trash',26,2)}</div>
+  <div id="dt" style="font-size:22px;font-weight:700">Excluir este registro?</div>
+  <div style="font-size:16px;line-height:1.45"><b><span class="emoji">${esc(conf.label)}</span> · ${conf.d} de ${MES[conf.m]}, ${conf.time}</b><br>Depois de excluir, não dá para recuperar.</div>
+  <div class="grid2" style="padding-top:6px"><button data-act="cancelar" style="height:54px;border-radius:27px;border:2px solid var(--line);font-size:17px;font-weight:700">Cancelar</button><button data-act="confirmar" style="height:54px;border-radius:27px;background:var(--danger);color:var(--onDanger);font-size:17px;font-weight:700">Excluir</button></div>
+</div></div>` : ''}`;
+};
+
+V.pausa = () => `<div style="position:absolute;inset:0;background:#12181B;color:#C9D6D8;display:flex;flex-direction:column">
+  <div style="padding:28px 24px 0;display:flex;align-items:center;gap:8px;font-size:14px;color:#9FB0B4">${ic('mute',16,2)}Sons e notificações pausados</div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:0 32px;text-align:center">
+    <div style="width:220px;height:220px;position:relative;display:flex;align-items:center;justify-content:center">
+      <div aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:${(S.escuro?D:L)[S.tema].p};animation:calm 10s ease-in-out infinite"></div>
+      <div id="p-time" style="position:relative;font-size:22px;color:#E6EEEF">0:00</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px"><div style="font-size:30px;font-weight:700;color:#E6EEEF">Tudo parou.</div><div style="font-size:18px;line-height:1.5">Você não precisa fazer nada agora. Fique aqui o tempo que precisar.</div></div>
+  </div>
+  <div style="padding:0 24px 36px;display:flex;flex-direction:column;gap:12px">
+    <button data-act="sairpausa" style="height:56px;border-radius:28px;background:#2A3438;color:#E6EEEF;font-size:18px;font-weight:700;border:1px solid #3B474C">Estou melhor</button>
+    <div style="font-size:14px;color:#8C9DA1;text-align:center">O app guarda esta pausa nos seus registros.</div>
+  </div>
+</div>`;
+
+V.detalhe = () => { const p = S.ultimaPausa || {inicio:'14:32', fim:'14:35', dur:'3 min 20 s'}; return `${top('registros')}
+<div class="scroll">
+<div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:6px"><div class="muted" style="font-size:15px;font-weight:700">HOJE · ${p.inicio}</div><h1 class="h1" style="font-size:30px">Você fez uma pausa</h1></div>
+<div class="pad" style="padding-top:20px">
+  ${[['var(--muted)',p.inicio+' · antes','Você estava usando o app','O ambiente ficou demais'],['var(--ink)',p.dur+' · durante','Apertou Pausa','Tela calma, sons e notificações pausados, círculo de respiração lenta'],['var(--p)',p.fim+' · depois','Disse que estava melhor','e voltou para os registros']].map((s,i) => `
+  <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><div style="width:14px;height:14px;border-radius:7px;background:${s[0]}"></div>${i<2?'<div style="width:2px;flex:1;background:var(--line)"></div>':''}</div>
+  <div style="padding-bottom:20px;display:flex;flex-direction:column;gap:2px"><div class="muted" style="font-size:14px">${s[1]}</div><div style="font-size:17px;font-weight:700">${s[2]}</div><div class="muted" style="font-size:15px">${s[3]}</div></div></div>`).join('')}
+</div>
+<div class="pad"><div style="padding:16px;border-radius:18px;background:var(--soft);display:flex;flex-direction:column;gap:10px"><div style="font-size:16px;line-height:1.45;color:var(--pd)">Quer contar como foi? Isso ajuda o app a sugerir coisas melhores para você.</div><button data-go="corpo" style="align-self:flex-start;height:44px;padding:0 18px;border-radius:22px;background:var(--surf);border:1px solid var(--ring);color:var(--pd);font-size:16px;font-weight:700">Registrar agora</button></div></div>
+<div style="flex:1"></div>
+<div class="bottom"><button class="btn" data-go="registros">Voltar aos registros</button></div>
+</div>`; };
+
+V.perfil = () => { const n = S.nome.trim(); const sw = (id,l,d,on) => `<div style="display:flex;align-items:center;gap:12px;padding:12px 0"><div style="flex:1"><div style="font-size:17px;font-weight:700">${l}</div><div class="muted" style="font-size:14px">${d}</div></div><button class="switch" role="switch" aria-checked="${on}" aria-label="${l}" data-act="sw" data-arg="${id}"><span></span></button></div>`; return `<div class="top"><div class="title">Perfil e ajustes</div>${pauseBtn()}</div>
+<div class="scroll pad" style="padding-top:8px;padding-bottom:20px;gap:18px">
+  <div class="card" style="padding:16px;display:flex;align-items:center;gap:14px;border-radius:22px;flex-shrink:0">
+    <div aria-hidden="true" style="width:60px;height:60px;border-radius:30px;background:var(--p);color:var(--onP);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex-shrink:0" id="inicial">${esc(n ? n[0].toUpperCase() : 'S')}</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0"><label for="pnome" class="muted" style="font-size:13px;font-weight:700">SEU NOME</label><input id="pnome" data-input="nome" value="${esc(S.nome)}" placeholder="Seu nome ou apelido" autocomplete="off" style="height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;width:100%"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0"><div class="sect">APARÊNCIA</div>
+    <div class="card" style="padding:16px;border-radius:22px;display:flex;flex-direction:column;gap:12px"><div style="font-size:17px;font-weight:700">Cor do app</div>${swatches()}<div style="height:1px;background:var(--line)"></div>${sw('escuro','Modo escuro','Tela mais escura, melhor à noite',S.escuro)}</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0"><div class="sect">CONFORTO</div>
+    <div class="card" style="padding:4px 16px;border-radius:22px">${sw('vibrar','Vibração','Vibra ao estourar o pop it',S.vibrar)}<div style="height:1px;background:var(--line)"></div>${sw('sons','Sons do app','Sons suaves nos exercícios',S.sons)}<div style="height:1px;background:var(--line)"></div>${sw('lembrete','Lembrete diário','Às 20:00 o app pergunta como você está',S.lembrete)}</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0"><div class="sect">PRIVACIDADE</div>
+    <div class="card" style="padding:16px;border-radius:22px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px;align-items:flex-start;color:var(--p)">${ic('lock',22,2)}<div style="font-size:15px;line-height:1.45;color:var(--ink)">Seus registros ficam só no seu celular. Ninguém vê sem você mostrar.</div></div>
+    <button data-act="limparask" style="height:50px;border-radius:25px;border:2px solid var(--danger);color:var(--danger);font-size:16px;font-weight:700">Apagar todos os registros</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0"><div class="sect">SOBRE</div>
+    <div class="card" style="padding:4px 16px;border-radius:22px">
+      <button data-go="cadastro" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-align:left"><span style="flex:1;font-size:17px;font-weight:700">Refazer cadastro</span>${ic('next',20,2.4,'var(--muted)')}</button>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:17px;font-weight:700">Feito para</span><span class="muted" style="font-size:14px;text-align:right">Adolescentes de 15 a 19 anos com TEA</span></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 0"><span style="flex:1;font-size:17px;font-weight:700">Versão</span><span class="muted" style="font-size:14px">1.0 (protótipo)</span></div>
+    </div>
+  </div>
+  <div class="muted" style="text-align:center;font-size:13px;flex-shrink:0">© 2026 Sinto. Todos os direitos reservados.</div>
+</div>
+${nav('perfil')}
+${S.clearAsk ? `<div class="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ct"><div id="ct" style="font-size:22px;font-weight:700">Apagar todos os registros?</div><div style="font-size:16px;line-height:1.45">Todo o seu histórico e as pausas salvas serão apagados. Depois não dá para recuperar.</div><div class="grid2" style="padding-top:6px"><button data-act="limparnao" style="height:54px;border-radius:27px;border:2px solid var(--line);font-size:17px;font-weight:700">Cancelar</button><button data-act="limparsim" style="height:54px;border-radius:27px;background:var(--danger);color:var(--onDanger);font-size:17px;font-weight:700">Apagar tudo</button></div></div></div>` : ''}`; };
+
+/* ---------- render ---------- */
+const app = document.getElementById('app');
+const MAP = [['Começo',[['cadastro','0 · Cadastro'],['inicio','1 · Início']]],['Tarefa A — Reconhecer e regular',[['corpo','A2 · Corpo'],['ambiente','A3 · Ao seu redor'],['emocao','A4 · Emoção'],['estrategias','A5 · O que fazer'],['respiracao','A6 · Respiração'],['apertar','A6b · Pop it e gosma'],['depois','A7 · Como ficou'],['salvo','A8 · Registro salvo']]],['Tarefa B — Pausa e registros',[['registros','B1 · Registros'],['pausa','B2 · Pausa'],['detalhe','B4 · O que você fez']]],['Ajustes',[['perfil','P · Perfil e ajustes']]]];
+function renderMap(){
+  document.getElementById('map').innerHTML = MAP.map(([h,items]) => `<h3>${h.toUpperCase()}</h3>` + items.map(([s,l]) => `<button data-go="${s}" class="${S.screen===s?'on':''}">${l}</button>`).join('')).join('');
+}
+function render(){
+  const keepFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.input ? document.activeElement.id : null;
+  const scrollEl = app.querySelector('.scroll'); const sc = scrollEl ? scrollEl.scrollTop : 0;
+  applyTheme();
+  app.innerHTML = V[S.screen]() + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+  const ns = app.querySelector('.scroll'); if (ns && render.same) ns.scrollTop = sc;
+  if (keepFocus) { const el = document.getElementById(keepFocus); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+  renderMap();
+}
+function go(screen){
+  clearTimers();
+  if (screen !== 'registros' && screen !== 'detalhe') S.voltou = false;
+  if (screen === 'pausa') S.pausaInicio = new Date();
+  S.screen = screen; render.same = false; render(); render.same = true;
+  app.scrollTop = 0;
+  mount();
+}
+function mount(){
+  if (S.screen === 'respiracao') {
+    let t = 0;
+    const tick = () => { const ph = document.getElementById('b-phase'), ct = document.getElementById('b-count'), lf = document.getElementById('b-left'); if (!ph) return; ph.textContent = (t % 8) < 4 ? 'Inspire' : 'Solte'; ct.textContent = 4 - (t % 4); const rem = Math.max(0, 60 - t); lf.textContent = rem ? '0:' + pad2(rem) : 'pronto!'; t++; };
+    tick(); timers.push(setInterval(tick, 1000));
+  }
+  if (S.screen === 'pausa') {
+    const tick = () => { const el = document.getElementById('p-time'); if (!el) return; const s = Math.floor((Date.now() - S.pausaInicio) / 1000); el.textContent = Math.floor(s / 60) + ':' + pad2(s % 60); };
+    tick(); timers.push(setInterval(tick, 1000));
+  }
+  if (S.screen === 'apertar' && S.tab === 'gosma') mountGosma();
+}
+function mountGosma(){
+  const area = document.getElementById('gosma'), blob = document.getElementById('blob'), dent = document.getElementById('dent'), msg = document.getElementById('g-msg');
+  if (!area) return;
+  let press = false;
+  const upd = e => { const r = area.getBoundingClientRect(); const gx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), gy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); const dx = gx - .5, dy = gy - .5;
+    blob.style.transform = `translate(${(dx*40).toFixed(1)}px, ${(dy*40).toFixed(1)}px) scale(${(1.16+Math.abs(dx)*.3).toFixed(3)}, ${(.84+Math.abs(dy)*.3).toFixed(3)})`;
+    dent.style.left = (gx * r.width - 32) + 'px'; dent.style.top = (gy * r.height - 32) + 'px'; };
+  area.addEventListener('pointerdown', e => { press = true; try { area.setPointerCapture(e.pointerId); } catch (er) {} buzz(); S.squeezes++; blob.classList.add('press'); dent.style.display = 'block'; upd(e); msg.textContent = 'Você apertou ' + S.squeezes + (S.squeezes === 1 ? ' vez.' : ' vezes.'); });
+  area.addEventListener('pointermove', e => { if (press) upd(e); });
+  const up = () => { if (!press) return; press = false; blob.classList.remove('press'); blob.style.transform = 'translate(0px,0px) scale(1,1)'; dent.style.display = 'none'; };
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => area.addEventListener(ev, up));
+}
+
+/* ---------- actions ---------- */
+function act(name, arg, el){
+  switch (name) {
+    case 'genero': S.genero = arg; store.set('genero', arg); S.tema = el.dataset.cor; store.set('tema', S.tema); break;
+    case 'tema': S.tema = arg; store.set('tema', arg); break;
+    case 'comecar': store.set('feito', '1'); return go('inicio');
+    case 'corpo': S.corpo[arg] = !S.corpo[arg]; break;
+    case 'amb': S.amb[arg] = !S.amb[arg]; break;
+    case 'lvl': S.lvl = +arg; break;
+    case 'emocao': S.emocao = arg; break;
+    case 'fazer': S.atividade = arg; return go(el.dataset.to);
+    case 'tab': S.tab = arg; render(); return mount();
+    case 'pop': S.popped[arg] = !S.popped[arg]; buzz(); break;
+    case 'virar': S.popped = {}; break;
+    case 'depois': S.depois = +arg; break;
+    case 'ajudou': S.ajudou = arg; break;
+    case 'salvar': {
+      const now = new Date(), cur = E[S.emocao] || E.medo;
+      const ctx = (AMB.filter(c => S.amb[c[0]]).map(c => c[1]).slice(0,2).join(', ') || 'Sem contexto') + ' · ' + S.atividade;
+      const rec = {id:'n'+now.getTime(), y:now.getFullYear(), m:now.getMonth(), d:now.getDate(), time:hhmm(now), label:(cur.emoji==='?'?'':cur.emoji+' ')+cur.label, ctx, res:DEPOIS_RES[S.depois], good:S.depois>=2};
+      S.recs.unshift(rec); S.lastSaved = rec; S.cal = {y:rec.y, m:rec.m, sel:rec.d, all:false};
+      return go('salvo');
+    }
+    case 'sairpausa': {
+      const now = new Date(), s = Math.max(1, Math.floor((now - S.pausaInicio) / 1000));
+      const dur = (Math.floor(s/60) ? Math.floor(s/60) + ' min ' : '') + (s % 60) + ' s';
+      S.recs.forEach(r => r.novo = false);
+      const rec = {id:'p'+now.getTime(), y:now.getFullYear(), m:now.getMonth(), d:now.getDate(), time:hhmm(S.pausaInicio), label:'Pausa · ' + dur, pausa:true, novo:true};
+      S.recs.unshift(rec); S.ultimaPausa = {inicio:hhmm(S.pausaInicio), fim:hhmm(now), dur};
+      S.cal = {y:rec.y, m:rec.m, sel:rec.d, all:false};
+      go('registros'); S.voltou = true; render(); return;
+    }
+    case 'verpausa': return go('detalhe');
+    case 'dia': S.cal.sel = +arg; S.cal.all = false; break;
+    case 'mes': { let m = S.cal.m + (+arg), y = S.cal.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.cal = {y, m, sel:1, all:true}; break; }
+    case 'todos': S.cal.all = !S.cal.all; break;
+    case 'excluir': S.confirm = arg; break;
+    case 'cancelar': S.confirm = null; break;
+    case 'confirmar': S.recs = S.recs.filter(r => r.id !== S.confirm); S.confirm = null; render(); return toast('Registro excluído');
+    case 'sw': S[arg] = !S[arg]; store.set(arg, S[arg] ? '1' : '0'); break;
+    case 'limparask': S.clearAsk = true; break;
+    case 'limparnao': S.clearAsk = false; break;
+    case 'limparsim': S.clearAsk = false; S.recs = []; render(); return toast('Todos os registros foram apagados');
+  }
+  render();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-act]');
+  if (!el) return;
+  if (el.dataset.go) return go(el.dataset.go);
+  act(el.dataset.act, el.dataset.arg, el);
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.input === 'nome') { S.nome = e.target.value; store.set('nome', S.nome); const i = document.getElementById('inicial'); if (i) i.textContent = (S.nome.trim()[0] || 'S').toUpperCase(); }
+});
+document.getElementById('reset').addEventListener('click', () => { store.clear(); location.reload(); });
+window.addEventListener('resize', applyTheme);
+go(S.screen);
+})();
+</script>
+</body>
+</html>
